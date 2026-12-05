@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>ESD Mini Project Report — Module 6.2 CRUD Fee Details</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 18mm 16mm 18mm 16mm;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.5;
+      font-size: 10.3pt;
+      margin: 0;
+    }
+    .title-banner {
+      background: #0f2744;
+      color: #ffffff;
+      padding: 22px 24px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .title-banner .kicker {
+      font-size: 8.5pt;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+    }
+    .title-banner h1 {
+      margin: 6px 0 6px;
+      font-size: 19pt;
+      color: #ffffff;
+    }
+    .title-banner p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 10pt;
+    }
+    .meta-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px 16px;
+      background: #f8fafc;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 18px;
+      font-size: 9.8pt;
+    }
+    .repo-box {
+      grid-column: 1 / -1;
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 6px;
+      padding: 8px 12px;
+      margin-top: 4px;
+    }
+    h2 {
+      font-size: 13.5pt;
+      color: #0f2744;
+      border-left: 4px solid #2563eb;
+      padding-left: 10px;
+      margin: 20px 0 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e3a5f;
+      margin: 12px 0 6px;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 0 0 8px;
+    }
+    ul {
+      margin: 4px 0 10px 18px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0 14px;
+      font-size: 9pt;
+      page-break-inside: auto;
+    }
+    tr {
+      page-break-inside: avoid;
+    }
+    th {
+      background: #0f2744;
+      color: #ffffff;
+      text-align: left;
+      padding: 6px 8px;
+      font-weight: 600;
+    }
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 5px 8px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .flow-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 12px;
+      background: #ffffff;
+      margin: 10px 0 14px;
+      page-break-inside: avoid;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+  </style>
+</head>
+<body>
+
+  <section class="title-banner">
+    <div class="kicker">Enterprise Software Development — Mini Project Report</div>
+    <h1>Academic ERP · Module 6.2: CRUD Fee Details</h1>
+    <p>Full-Stack Web Application with Spring Boot, React, MySQL &amp; Google OAuth RBAC</p>
+  </section>
+
+  <section class="meta-box">
+    <div><strong>Student Name:</strong> Ishjot Singh Makker</div>
+    <div><strong>Roll Number:</strong> MT2026038</div>
+    <div><strong>Assigned Use Case:</strong> 6.2 CRUD Fee Details (Accounts)</div>
+    <div><strong>Submission Date:</strong> December 6, 2026</div>
+    <div class="repo-box">
+      <strong>GitHub Repository Link:</strong>
+      <code>https://github.com/&lt;your-github-username&gt;/academic-erp-fee-crud</code>
+      <br />
+      <small style="color:#475569;">
+        Note: Replace <code>&lt;your-github-username&gt;</code> with your live GitHub repository URL after pushing and before final PDF upload.
+        Database Design PDF is included in <code>docs/Database_Design.pdf</code> and SQL scripts in <code>database/</code>.
+      </small>
+    </div>
+  </section>
+
+  <h2>1. Problem Statement &amp; Functional Requirements</h2>
+  <p>
+    Under the Academic ERP specification (Section 6 — Accounts, Use Case <strong>6.2 CRUD Fee Details</strong>),
+    an employee belonging to the <strong>Accounts department</strong> must be able to authenticate and perform
+    full <strong>Create, Read, Update, and Delete</strong> operations on student fee records:
+  </p>
+  <ul>
+    <li><strong>Individual Student Fee Assignment:</strong> Create a new fee bill assigned to a specific student.</li>
+    <li><strong>Domain-Wide Bulk Fee Assignment:</strong> Create a fee bill for a selected academic domain (e.g., <code>MTech CSE (2026)</code>), automatically assigning it to every enrolled student in that domain.</li>
+    <li><strong>Read &amp; Filter Ledger:</strong> Inspect student fee assignments with live payment status (<code>UNPAID</code>, <code>PARTIAL</code>, <code>PAID</code>, <code>OVERDUE</code>), paid amount, remaining balance, and search/filter by student, domain, or status.</li>
+    <li><strong>Scoped Update:</strong> Edit an individual student's fee cleanly (splitting off a dedicated <code>Bills</code> record when needed without mutating peers on a shared domain bill) or update a shared bill globally.</li>
+    <li><strong>Payment-Safe Delete:</strong> Delete unpaid fee assignments or bills while blocking deletion or under-payment edits with <code>409 Conflict</code> whenever payments already exist in <code>Student_Payment</code>.</li>
+  </ul>
+
+  <h2>2. System Architecture &amp; Technology Stack</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Layer</th>
+        <th>Technology / Pattern</th>
+        <th>Key Responsibilities</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Frontend SPA</td>
+        <td>React 19, Vite 7, Google Identity Services</td>
+        <td>Google Sign-In flow, role-aware Admin Fee Console &amp; Normal User Read-Only Portal, client-side validation &amp; structured error display</td>
+      </tr>
+      <tr>
+        <td>Backend API</td>
+        <td>Spring Boot 3.3.5 (Java 17), Spring Web, Bean Validation</td>
+        <td>REST controllers (<code>AuthController</code>, <code>AdminFeeController</code>, <code>MyFeeController</code>), DTO validation, global <code>@RestControllerAdvice</code></td>
+      </tr>
+      <tr>
+        <td>Security &amp; RBAC</td>
+        <td>Spring Security, Nimbus JOSE + JWT, Google JWKS</td>
+        <td>Cryptographic Google ID Token verification against Google JWKS, database-backed RBAC (<code>ROLE_ADMIN</code> vs <code>ROLE_USER</code>), stateless HS256 JWT auth</td>
+      </tr>
+      <tr>
+        <td>Persistence</td>
+        <td>Spring Data JPA, Hibernate 6, MySQL 26.10.0</td>
+        <td>OR-mapped entities (<code>ddl-auto=validate</code>), transactional bulk/split updates, parameterized JPQL queries avoiding N+1</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Google OAuth 2.0 &amp; Role-Based Access Control (RBAC)</h2>
+  <div class="flow-box">
+    <svg viewBox="0 0 860 175" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,1 L7,4 L0,7" fill="none" stroke="#1e3a5f" stroke-width="1.4"/>
+        </marker>
+      </defs>
+      <rect x="10" y="30" width="175" height="90" rx="6" fill="#f8fafc" stroke="#0f2744" stroke-width="1.4"/>
+      <text x="97" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2744">1. React SPA</text>
+      <text x="97" y="74" text-anchor="middle" font-size="9.5" fill="#334155">Google Sign-In Button</text>
+      <text x="97" y="90" text-anchor="middle" font-size="9.5" fill="#334155">Returns Google ID Token</text>
+      <text x="97" y="106" text-anchor="middle" font-size="9" fill="#1d4ed8">POST /api/auth/google</text>
+
+      <line x1="185" y1="75" x2="235" y2="75" stroke="#1e3a5f" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="237" y="30" width="195" height="90" rx="6" fill="#f8fafc" stroke="#0f2744" stroke-width="1.4"/>
+      <text x="334" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2744">2. NimbusGoogleTokenVerifier</text>
+      <text x="334" y="74" text-anchor="middle" font-size="9.5" fill="#334155">Verifies RS256 signature via</text>
+      <text x="334" y="90" text-anchor="middle" font-size="9.5" fill="#334155">Google JWKS, iss, aud, exp</text>
+      <text x="334" y="106" text-anchor="middle" font-size="9" fill="#b91c1c">Invalid token -&gt; 401 JSON</text>
+
+      <line x1="432" y1="75" x2="472" y2="75" stroke="#1e3a5f" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="474" y="20" width="210" height="115" rx="6" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+      <text x="579" y="42" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e3a5f">3. DB Role Lookup</text>
+      <text x="579" y="61" text-anchor="middle" font-size="9" fill="#0f172a">Employees + Dept='Accounts'</text>
+      <text x="579" y="76" text-anchor="middle" font-size="9" font-weight="bold" fill="#92400e">ROLE_ADMIN (m.ishjot@gmail.com)</text>
+      <text x="579" y="96" text-anchor="middle" font-size="9" fill="#0f172a">Students / Other Google Email</text>
+      <text x="579" y="111" text-anchor="middle" font-size="9" font-weight="bold" fill="#1e40af">ROLE_USER (Separate Email)</text>
+
+      <line x1="684" y1="75" x2="714" y2="75" stroke="#1e3a5f" stroke-width="1.4" marker-end="url(#arr)"/>
+
+      <rect x="716" y="30" width="134" height="90" rx="6" fill="#f8fafc" stroke="#0f2744" stroke-width="1.4"/>
+      <text x="783" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2744">4. RBAC Filter</text>
+      <text x="783" y="74" text-anchor="middle" font-size="9" fill="#334155">/api/admin/** -&gt; ADMIN</text>
+      <text x="783" y="90" text-anchor="middle" font-size="9" fill="#334155">/api/my/** -&gt; Authenticated</text>
+      <text x="783" y="106" text-anchor="middle" font-size="9" fill="#b91c1c">USER on Admin -&gt; 403</text>
+    </svg>
+  </div>
+
+  <h2>4. Database Design Overview</h2>
+  <p>
+    The database schema in <code>academic_erp</code> uses 7 tables derived directly from the
+    <strong>Academic-ERP Database Design Reference</strong>:
+    <code>Domains</code>, <code>Students</code>, <code>Departments</code>, <code>Employees</code>,
+    <code>Bills</code>, <code>Student_Bills</code>, and <code>Student_Payment</code>.
+    Full conceptual UML class diagrams, OR-mapping tables, and DDL/DML scripts
+    (<code>create_academic_erp.sql</code>, <code>alter_academic_erp.sql</code>, <code>insert_academic_erp.sql</code>)
+    are provided in <code>docs/Database_Design.pdf</code>.
+  </p>
+
+  <h2>5. REST API Endpoints</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Method &amp; Path</th>
+        <th>Required Role</th>
+        <th>Purpose</th>
+        <th>Responses</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>GET /api/auth/config</code></td>
+        <td>Public</td>
+        <td>Returns Google Client ID configuration status</td>
+        <td><code>200 OK</code></td>
+      </tr>
+      <tr>
+        <td><code>POST /api/auth/google</code></td>
+        <td>Public</td>
+        <td>Verifies Google ID token, resolves DB role, issues JWT</td>
+        <td><code>200</code>, <code>400</code>, <code>401</code>, <code>503</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/auth/me</code></td>
+        <td><code>ADMIN</code> / <code>USER</code></td>
+        <td>Returns authenticated principal details and role</td>
+        <td><code>200</code>, <code>401</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/my/fees</code></td>
+        <td><code>ADMIN</code> / <code>USER</code></td>
+        <td>Normal User read-only view of own student bills &amp; payments</td>
+        <td><code>200</code>, <code>401</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/admin/domains</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Lists academic domains with enrolled student counts</td>
+        <td><code>200</code>, <code>401</code>, <code>403</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/admin/students</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Lists/searches students (filterable by <code>domainId</code>, <code>search</code>)</td>
+        <td><code>200</code>, <code>401</code>, <code>403</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/admin/bills</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Lists bill templates with assigned counts and payment totals</td>
+        <td><code>200</code>, <code>401</code>, <code>403</code></td>
+      </tr>
+      <tr>
+        <td><code>GET /api/admin/student-bills</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Reads student fee ledger with status, paid, due, and filters</td>
+        <td><code>200</code>, <code>401</code>, <code>403</code></td>
+      </tr>
+      <tr>
+        <td><code>POST /api/admin/fees/student</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Creates a fee bill for a single student</td>
+        <td><code>201</code>, <code>400</code>, <code>403</code>, <code>404</code></td>
+      </tr>
+      <tr>
+        <td><code>POST /api/admin/fees/domain</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Creates a fee bill and assigns it to all students in a domain</td>
+        <td><code>201</code>, <code>400</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+      </tr>
+      <tr>
+        <td><code>POST /api/admin/bills/{billId}/assign-student/{studentId}</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Assigns an existing bill to an additional student</td>
+        <td><code>201</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+      </tr>
+      <tr>
+        <td><code>PUT /api/admin/student-bills/{id}</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Updates a student fee (<code>THIS_STUDENT_ONLY</code> split or <code>ALL_STUDENTS_ON_BILL</code>)</td>
+        <td><code>200</code>, <code>400</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+      </tr>
+      <tr>
+        <td><code>PUT /api/admin/bills/{billId}</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Updates a bill across all assigned students</td>
+        <td><code>200</code>, <code>400</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+      </tr>
+      <tr>
+        <td><code>DELETE /api/admin/student-bills/{id}</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Removes a student fee assignment (cleans orphan bill)</td>
+        <td><code>204</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+      </tr>
+      <tr>
+        <td><code>DELETE /api/admin/bills/{billId}</code></td>
+        <td><code>ADMIN</code></td>
+        <td>Deletes a bill and all un-paid student assignments</td>
+        <td><code>204</code>, <code>403</code>, <code>404</code>, <code>409</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>6. Validation, Exception Handling &amp; Automated Verification</h2>
+  <p>
+    Every expected error path is handled centrally by <code>ApiExceptionHandler</code> (<code>@RestControllerAdvice</code>)
+    and Spring Security handlers (<code>RestAuthenticationEntryPoint</code>, <code>RestAccessDeniedHandler</code>)
+    returning consistent <code>ApiError</code> JSON payloads—never unhandled HTTP <code>500</code> errors.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Scenario</th>
+        <th>Type</th>
+        <th>Expected Behavior / HTTP Status</th>
+        <th>Verification</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Accounts employee (<code>m.ishjot@gmail.com</code>) creates individual &amp; domain fees</td>
+        <td>Normal</td>
+        <td><code>201 Created</code>, persisted to <code>Bills</code> &amp; <code>Student_Bills</code></td>
+        <td>Verified (JUnit + Vitest)</td>
+      </tr>
+      <tr>
+        <td>Edit single student on shared domain bill (<code>THIS_STUDENT_ONLY</code>)</td>
+        <td>Normal</td>
+        <td><code>200 OK</code>, splits new bill &amp; preserves existing payments</td>
+        <td>Verified (JUnit)</td>
+      </tr>
+      <tr>
+        <td>Separate Normal User email accesses <code>/api/my/fees</code> vs <code>/api/admin/**</code></td>
+        <td>RBAC</td>
+        <td><code>200 OK</code> on own fees; <code>403 Forbidden</code> on Admin routes</td>
+        <td>Verified (JUnit + Vitest)</td>
+      </tr>
+      <tr>
+        <td>Blank description, negative amount, or <code>deadline &lt; billDate</code></td>
+        <td>Exception</td>
+        <td><code>400 Bad Request</code> with field/date error message</td>
+        <td>Verified (JUnit)</td>
+      </tr>
+      <tr>
+        <td>Assign fee to domain with 0 enrolled students</td>
+        <td>Exception</td>
+        <td><code>409 Conflict</code> (<code>FeeConflictException</code>)</td>
+        <td>Verified (JUnit)</td>
+      </tr>
+      <tr>
+        <td>Delete fee or reduce amount below recorded <code>Student_Payment</code></td>
+        <td>Exception</td>
+        <td><code>409 Conflict</code> protecting financial integrity</td>
+        <td>Verified (JUnit)</td>
+      </tr>
+      <tr>
+        <td>Invalid/expired Google ID Token or missing JWT</td>
+        <td>Exception</td>
+        <td><code>401 Unauthorized</code> structured JSON</td>
+        <td>Verified (JUnit + Live MySQL)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>7. Viva Guide — Places to Change When Extending Features (Deliverable #3d)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Change Request Example</th>
+        <th>Files to Modify Across Layers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Add a new column to <code>Bills</code> (e.g., <code>academic_year</code> or <code>fee_category</code>)</td>
+        <td>
+          1. <code>database/create_academic_erp.sql</code> &amp; <code>insert_academic_erp.sql</code><br/>
+          2. <code>entity/Bill.java</code><br/>
+          3. <code>dto/CreateStudentFeeRequest.java</code>, <code>CreateDomainFeeRequest.java</code>, <code>UpdateStudentFeeRequest.java</code>, <code>UpdateBillRequest.java</code>, <code>StudentBillResponse.java</code>, <code>BillSummaryResponse.java</code><br/>
+          4. <code>service/FeeService.java</code> (persist &amp; map new field)<br/>
+          5. <code>frontend/src/components/FeeModal.jsx</code> &amp; <code>AdminDashboard.jsx</code><br/>
+          6. <code>AcademicErpFeeIntegrationTest.java</code> &amp; <code>App.test.jsx</code>
+        </td>
+      </tr>
+      <tr>
+        <td>Add a new business validation rule (e.g., forbid deleting past-deadline bills)</td>
+        <td>
+          1. <code>service/FeeService.java</code> (in <code>deleteStudentBill</code> / <code>deleteBill</code>)<br/>
+          2. Reuse <code>FeeConflictException</code> or add new custom exception + <code>ApiExceptionHandler.java</code><br/>
+          3. <code>AcademicErpFeeIntegrationTest.java</code>
+        </td>
+      </tr>
+      <tr>
+        <td>Add a new role (e.g., <code>HOD</code> or <code>DEAN</code> with domain-scoped read access)</td>
+        <td>
+          1. <code>database/insert_academic_erp.sql</code> (department/title)<br/>
+          2. <code>service/AuthService.java</code> (role resolution logic)<br/>
+          3. <code>security/SecurityConfig.java</code> &amp; controllers (<code>@PreAuthorize</code>)<br/>
+          4. <code>frontend/src/App.jsx</code> (route view by <code>user.role</code>)
+        </td>
+      </tr>
+      <tr>
+        <td>Add Student Fee Payment recording endpoint (linking to Module 6.1)</td>
+        <td>
+          1. <code>dto/CreatePaymentRequest.java</code><br/>
+          2. <code>service/FeeService.java</code> (save <code>StudentPayment</code>, validate amount &le; remaining)<br/>
+          3. <code>controller/MyFeeController.java</code><br/>
+          4. <code>frontend/src/components/NormalUserView.jsx</code> &amp; <code>src/api/client.js</code>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+</body>
+</html>

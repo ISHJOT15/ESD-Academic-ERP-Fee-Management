@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Deliverable #2 — Database Design (Academic ERP Module 6.2)</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm 14mm 15mm;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #0f172a;
+      line-height: 1.48;
+      font-size: 10.5pt;
+      margin: 0;
+    }
+    .cover-header {
+      border-bottom: 3px solid #0f2744;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .kicker {
+      display: inline-block;
+      font-size: 8.5pt;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    h1 {
+      margin: 8px 0 6px;
+      font-size: 19pt;
+      color: #0f2744;
+    }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px 18px;
+      font-size: 9.5pt;
+      color: #334155;
+      margin-top: 8px;
+    }
+    h2 {
+      font-size: 13.5pt;
+      color: #0f2744;
+      border-left: 4px solid #2563eb;
+      padding-left: 10px;
+      margin: 22px 0 10px;
+      page-break-after: avoid;
+    }
+    h3 {
+      font-size: 11pt;
+      color: #1e3a5f;
+      margin: 14px 0 6px;
+      page-break-after: avoid;
+    }
+    p {
+      margin: 0 0 8px;
+    }
+    ul {
+      margin: 4px 0 10px 18px;
+      padding: 0;
+    }
+    li {
+      margin-bottom: 4px;
+    }
+    .diagram-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px;
+      background: #ffffff;
+      margin: 10px 0 14px;
+      page-break-inside: avoid;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 6px 0 10px;
+      font-size: 8.6pt;
+      page-break-inside: auto;
+    }
+    tr {
+      page-break-inside: avoid;
+    }
+    th {
+      background: #0f2744;
+      color: #ffffff;
+      text-align: left;
+      padding: 5px 7px;
+      font-weight: 600;
+    }
+    td {
+      border: 1px solid #cbd5e1;
+      padding: 4px 7px;
+      vertical-align: top;
+    }
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8.5pt;
+      background: #f1f5f9;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 8pt;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 6px 0 14px;
+    }
+    .page-break {
+      page-break-before: always;
+    }
+    .note {
+      background: #eff6ff;
+      border-left: 4px solid #2563eb;
+      padding: 8px 12px;
+      font-size: 9.2pt;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="cover-header">
+    <span class="kicker">Deliverable #2 · Database Design</span>
+    <h1>Academic ERP — Module 6.2: CRUD Fee Details</h1>
+    <div class="meta-grid">
+      <div><strong>Student Name:</strong> Ishjot Singh Makker</div>
+      <div><strong>Roll Number:</strong> MT2026038</div>
+      <div><strong>Course:</strong> Enterprise Software Development (ESD)</div>
+      <div><strong>Reference Schema:</strong> Academic-ERP Database Design</div>
+    </div>
+  </header>
+
+  <p>
+    This document presents the complete database design for <strong>Module 6.2 (CRUD Fee Details)</strong>
+    of the Academic ERP system, strictly aligned with the Academic-ERP database reference:
+    <strong>(a)</strong> Conceptual Design using a UML Class Diagram covering only the classes required
+    for fee CRUD and Accounts RBAC, <strong>(b)</strong> Logical Design using Object-Relational (OR) Mapping,
+    and <strong>(c)</strong> Implementation Design via modular MySQL scripts
+    (<code>create_academic_erp.sql</code>, <code>alter_academic_erp.sql</code>, and <code>insert_academic_erp.sql</code>).
+  </p>
+
+  <h2>1. Conceptual Design — UML Class Diagram</h2>
+  <p>
+    Only the domain classes required for Module 6.2 are modeled:
+    <code>Department</code> and <code>Employee</code> (identifying Accounts Department administrators for RBAC),
+    <code>Domain</code> and <code>Student</code> (supporting individual student fees and domain-wide bulk fee assignment),
+    <code>Bill</code> and the associative entity <code>StudentBill</code> (allowing a single bill template to be assigned to one
+    student or all students of a domain), and <code>StudentPayment</code> (enforcing payment-integrity guards before fee updates or deletions).
+  </p>
+
+  <div class="diagram-box">
+    <svg viewBox="0 0 920 560" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+          <path d="M0,1 L7,4 L0,7" fill="none" stroke="#334155" stroke-width="1.3"/>
+        </marker>
+      </defs>
+
+      <!-- Domain Class -->
+      <rect x="25" y="25" width="235" height="145" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.5"/>
+      <rect x="25" y="25" width="235" height="26" rx="3" fill="#0f2744"/>
+      <text x="142" y="42" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Domain</text>
+      <text x="35" y="68" font-size="10.5" fill="#0f172a">- domainId : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="35" y="86" font-size="10.5" fill="#0f172a">- program : String</text>
+      <text x="35" y="104" font-size="10.5" fill="#0f172a">- batch : String</text>
+      <text x="35" y="122" font-size="10.5" fill="#0f172a">- capacity : Integer</text>
+      <text x="35" y="140" font-size="10.5" fill="#0f172a">- qualification : String</text>
+
+      <!-- Student Class -->
+      <rect x="25" y="235" width="235" height="225" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.5"/>
+      <rect x="25" y="235" width="235" height="26" rx="3" fill="#0f2744"/>
+      <text x="142" y="252" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Student</text>
+      <text x="35" y="278" font-size="10.5" fill="#0f172a">- studentId : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="35" y="296" font-size="10.5" fill="#0f172a">- rollNumber : String &lt;&lt;UQ&gt;&gt;</text>
+      <text x="35" y="314" font-size="10.5" fill="#0f172a">- firstName : String</text>
+      <text x="35" y="332" font-size="10.5" fill="#0f172a">- lastName : String</text>
+      <text x="35" y="350" font-size="10.5" fill="#0f172a">- email : String &lt;&lt;UQ&gt;&gt;</text>
+      <text x="35" y="368" font-size="10.5" fill="#0f172a">- photographPath : String</text>
+      <text x="35" y="386" font-size="10.5" fill="#0f172a">- cgpa : BigDecimal</text>
+      <text x="35" y="404" font-size="10.5" fill="#0f172a">- totalCredits : Integer</text>
+      <text x="35" y="422" font-size="10.5" fill="#0f172a">- graduationYear : Integer</text>
+      <text x="35" y="440" font-size="10.5" fill="#1d4ed8">- domain : Domain</text>
+
+      <!-- Bill Class -->
+      <rect x="335" y="25" width="230" height="145" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.5"/>
+      <rect x="335" y="25" width="230" height="26" rx="3" fill="#0f2744"/>
+      <text x="450" y="42" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Bill</text>
+      <text x="345" y="68" font-size="10.5" fill="#0f172a">- id : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="345" y="88" font-size="10.5" fill="#0f172a">- description : String</text>
+      <text x="345" y="108" font-size="10.5" fill="#0f172a">- amount : BigDecimal</text>
+      <text x="345" y="128" font-size="10.5" fill="#0f172a">- billDate : LocalDate</text>
+      <text x="345" y="148" font-size="10.5" fill="#0f172a">- deadline : LocalDate</text>
+
+      <!-- StudentBill Associative Class -->
+      <rect x="335" y="235" width="230" height="105" rx="4" fill="#f8fafc" stroke="#1d4ed8" stroke-width="1.5"/>
+      <rect x="335" y="235" width="230" height="26" rx="3" fill="#1d4ed8"/>
+      <text x="450" y="252" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">StudentBill</text>
+      <text x="345" y="278" font-size="10.5" fill="#0f172a">- id : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="345" y="298" font-size="10.5" fill="#1d4ed8">- student : Student</text>
+      <text x="345" y="318" font-size="10.5" fill="#1d4ed8">- bill : Bill</text>
+
+      <!-- StudentPayment Class -->
+      <rect x="335" y="395" width="230" height="145" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.5"/>
+      <rect x="335" y="395" width="230" height="26" rx="3" fill="#0f2744"/>
+      <text x="450" y="412" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">StudentPayment</text>
+      <text x="345" y="438" font-size="10.5" fill="#0f172a">- id : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="345" y="456" font-size="10.5" fill="#1d4ed8">- student : Student</text>
+      <text x="345" y="474" font-size="10.5" fill="#1d4ed8">- bill : Bill</text>
+      <text x="345" y="492" font-size="10.5" fill="#0f172a">- description : String</text>
+      <text x="345" y="510" font-size="10.5" fill="#0f172a">- amount : BigDecimal</text>
+      <text x="345" y="528" font-size="10.5" fill="#0f172a">- paymentDate : LocalDate</text>
+
+      <!-- Department Class -->
+      <rect x="655" y="25" width="240" height="110" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.5"/>
+      <rect x="655" y="25" width="240" height="26" rx="3" fill="#0f2744"/>
+      <text x="775" y="42" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Department</text>
+      <text x="665" y="68" font-size="10.5" fill="#0f172a">- departmentId : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="665" y="88" font-size="10.5" fill="#0f172a">- name : String &lt;&lt;UQ&gt;&gt;</text>
+      <text x="665" y="108" font-size="10.5" fill="#0f172a">- capacity : Integer</text>
+
+      <!-- Employee Class -->
+      <rect x="655" y="210" width="240" height="175" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.5"/>
+      <rect x="655" y="210" width="240" height="26" rx="3" fill="#0f2744"/>
+      <text x="775" y="227" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="bold">Employee</text>
+      <text x="665" y="253" font-size="10.5" fill="#0f172a">- employeeId : Long &lt;&lt;PK&gt;&gt;</text>
+      <text x="665" y="271" font-size="10.5" fill="#0f172a">- firstName : String</text>
+      <text x="665" y="289" font-size="10.5" fill="#0f172a">- lastName : String</text>
+      <text x="665" y="307" font-size="10.5" fill="#0f172a">- email : String &lt;&lt;UQ&gt;&gt;</text>
+      <text x="665" y="325" font-size="10.5" fill="#0f172a">- title : String</text>
+      <text x="665" y="343" font-size="10.5" fill="#0f172a">- photographPath : String</text>
+      <text x="665" y="361" font-size="10.5" fill="#1d4ed8">- department : Department</text>
+
+      <!-- Domain -> Student -->
+      <line x1="142" y1="170" x2="142" y2="235" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="150" y="187" font-size="10" fill="#0f172a" font-weight="bold">1</text>
+      <text x="150" y="206" font-size="9.5" fill="#475569">enrolls</text>
+      <text x="150" y="226" font-size="10" fill="#0f172a" font-weight="bold">0..*</text>
+
+      <!-- Student -> StudentBill -->
+      <line x1="260" y1="288" x2="335" y2="288" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="268" y="281" font-size="10" fill="#0f172a" font-weight="bold">1</text>
+      <text x="282" y="303" font-size="9.5" fill="#475569">holds</text>
+      <text x="310" y="281" font-size="10" fill="#0f172a" font-weight="bold">0..*</text>
+
+      <!-- Bill -> StudentBill -->
+      <line x1="450" y1="170" x2="450" y2="235" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="458" y="187" font-size="10" fill="#0f172a" font-weight="bold">1</text>
+      <text x="458" y="206" font-size="9.5" fill="#475569">assigned via</text>
+      <text x="458" y="226" font-size="10" fill="#0f172a" font-weight="bold">0..*</text>
+
+      <!-- Student -> StudentPayment -->
+      <line x1="260" y1="430" x2="335" y2="430" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="268" y="423" font-size="10" fill="#0f172a" font-weight="bold">1</text>
+      <text x="284" y="445" font-size="9.5" fill="#475569">pays</text>
+      <text x="310" y="423" font-size="10" fill="#0f172a" font-weight="bold">0..*</text>
+
+      <!-- Bill -> StudentPayment (routed cleanly) -->
+      <polyline points="565,98 612,98 612,470 565,470" fill="none" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="572" y="90" font-size="10" fill="#0f172a" font-weight="bold">1</text>
+      <text x="618" y="288" font-size="9.5" fill="#475569" transform="rotate(90 618,288)">settled against</text>
+      <text x="573" y="462" font-size="10" fill="#0f172a" font-weight="bold">0..*</text>
+
+      <!-- Department -> Employee -->
+      <line x1="775" y1="135" x2="775" y2="210" stroke="#334155" stroke-width="1.4" marker-end="url(#arrow)"/>
+      <text x="783" y="152" font-size="10" fill="#0f172a" font-weight="bold">1</text>
+      <text x="783" y="176" font-size="9.5" fill="#475569">employs</text>
+      <text x="783" y="200" font-size="10" fill="#0f172a" font-weight="bold">0..*</text>
+    </svg>
+  </div>
+
+  <h2>2. Logical Design — Object-Relational (OR) Mapping</h2>
+  <p>
+    Each conceptual class maps to a normalized relational table (3NF/BCNF) using surrogate primary keys
+    (<code>AUTO_INCREMENT</code>), foreign-key columns on the "many" side of 1:N relationships, and an explicit
+    associative table (<code>Student_Bills</code>) with a composite unique key <code>(student_id, bill_id)</code>
+    for the M:N relationship between <code>Students</code> and <code>Bills</code>.
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Class (JPA Entity)</th>
+        <th>Relational Table</th>
+        <th>Column Mapping &amp; SQL Types</th>
+        <th>Keys &amp; Constraints</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>Domain</code></td>
+        <td><code>Domains</code></td>
+        <td>
+          <code>domain_id</code> (BIGINT), <code>program</code> (VARCHAR 100),
+          <code>batch</code> (VARCHAR 50), <code>capacity</code> (INT),
+          <code>qualification</code> (VARCHAR 150)
+        </td>
+        <td>PK: <code>domain_id</code>; CHECK: <code>capacity &gt; 0</code></td>
+      </tr>
+      <tr>
+        <td><code>Student</code></td>
+        <td><code>Students</code></td>
+        <td>
+          <code>student_id</code> (BIGINT), <code>roll_number</code> (VARCHAR 30),
+          <code>first_name</code> (VARCHAR 100), <code>last_name</code> (VARCHAR 100),
+          <code>email</code> (VARCHAR 150), <code>photograph_path</code> (VARCHAR 255),
+          <code>cgpa</code> (DECIMAL 4,2), <code>total_credits</code> (INT),
+          <code>graduation_year</code> (INT), <code>domain</code> (BIGINT)
+        </td>
+        <td>
+          PK: <code>student_id</code>; UQ: <code>roll_number</code>, <code>email</code>;<br/>
+          FK: <code>domain</code> &rarr; <code>Domains(domain_id)</code> (ON UPDATE CASCADE, ON DELETE RESTRICT)
+        </td>
+      </tr>
+      <tr>
+        <td><code>Department</code></td>
+        <td><code>Departments</code></td>
+        <td>
+          <code>department_id</code> (BIGINT), <code>name</code> (VARCHAR 100),
+          <code>capacity</code> (INT)
+        </td>
+        <td>PK: <code>department_id</code>; UQ: <code>name</code>; CHECK: <code>capacity &gt; 0</code></td>
+      </tr>
+      <tr>
+        <td><code>Employee</code></td>
+        <td><code>Employees</code></td>
+        <td>
+          <code>employee_id</code> (BIGINT), <code>first_name</code> (VARCHAR 100),
+          <code>last_name</code> (VARCHAR 100), <code>email</code> (VARCHAR 150),
+          <code>title</code> (VARCHAR 100), <code>photograph_path</code> (VARCHAR 255),
+          <code>department</code> (BIGINT)
+        </td>
+        <td>
+          PK: <code>employee_id</code>; UQ: <code>email</code>;<br/>
+          FK: <code>department</code> &rarr; <code>Departments(department_id)</code> (ON UPDATE CASCADE, ON DELETE RESTRICT)
+        </td>
+      </tr>
+      <tr>
+        <td><code>Bill</code></td>
+        <td><code>Bills</code></td>
+        <td>
+          <code>id</code> (BIGINT), <code>description</code> (VARCHAR 255),
+          <code>amount</code> (DECIMAL 12,2), <code>bill_date</code> (DATE),
+          <code>deadline</code> (DATE)
+        </td>
+        <td>
+          PK: <code>id</code>;<br/>
+          CHECK: <code>amount &gt; 0</code>, <code>deadline &gt;= bill_date</code>
+        </td>
+      </tr>
+      <tr>
+        <td><code>StudentBill</code></td>
+        <td><code>Student_Bills</code></td>
+        <td>
+          <code>id</code> (BIGINT), <code>student_id</code> (BIGINT),
+          <code>bill_id</code> (BIGINT)
+        </td>
+        <td>
+          PK: <code>id</code>; UQ: <code>(student_id, bill_id)</code>;<br/>
+          FK1: <code>student_id</code> &rarr; <code>Students(student_id)</code> (RESTRICT);<br/>
+          FK2: <code>bill_id</code> &rarr; <code>Bills(id)</code> (CASCADE)
+        </td>
+      </tr>
+      <tr>
+        <td><code>StudentPayment</code></td>
+        <td><code>Student_Payment</code></td>
+        <td>
+          <code>id</code> (BIGINT), <code>student_id</code> (BIGINT),
+          <code>description</code> (VARCHAR 255), <code>amount</code> (DECIMAL 12,2),
+          <code>payment_date</code> (DATE), <code>bill_id</code> (BIGINT)
+        </td>
+        <td>
+          PK: <code>id</code>; CHECK: <code>amount &gt; 0</code>;<br/>
+          FK1: <code>student_id</code> &rarr; <code>Students(student_id)</code> (RESTRICT);<br/>
+          FK2: <code>bill_id</code> &rarr; <code>Bills(id)</code> (RESTRICT)
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Design Rationale for Single-Student vs. Domain-Wide Fees:</strong>
+    Assigning a fee to a domain creates one <code>Bills</code> row and <em>N</em> <code>Student_Bills</code> rows
+    (one per student in that domain). When an Accounts officer edits an individual student's fee on a shared domain bill
+    using <code>THIS_STUDENT_ONLY</code> scope, the service splits a new <code>Bills</code> row for that student and
+    migrates any existing <code>Student_Payment</code> rows for that student to the new bill—preserving all other students'
+    domain fees untouched.
+  </div>
+
+  <div class="page-break"></div>
+
+  <h2>3. Implementation Design — SQL Database Scripts</h2>
+  <p>
+    Following the database deployment best practices covered in class, schema creation is separated into three ordered scripts
+    inside <code>database/</code>:
+  </p>
+  <ul>
+    <li><code>create_academic_erp.sql</code>: Creates database and tables with Primary Keys and Unique Keys (without Foreign Keys, avoiding circular dependency ordering issues).</li>
+    <li><code>alter_academic_erp.sql</code>: Adds Foreign Keys, composite unique constraints, domain-integrity <code>CHECK</code> constraints, and query indexes.</li>
+    <li><code>insert_academic_erp.sql</code>: Seeds reference Departments, Employees (including Accounts Admin <code>m.ishjot@gmail.com</code>), Domains, Students, Bills, Student_Bills, and sample Student_Payment rows.</li>
+  </ul>
+
+  <h3>3.1 <code>database/create_academic_erp.sql</code></h3>
+  <pre>CREATE DATABASE IF NOT EXISTS academic_erp
+    CHARACTER SET utf8mb4
+    COLLATE utf8mb4_unicode_ci;
+
+USE academic_erp;
+
+CREATE TABLE IF NOT EXISTS Domains (
+    domain_id BIGINT NOT NULL AUTO_INCREMENT,
+    program VARCHAR(100) NOT NULL,
+    batch VARCHAR(50) NOT NULL,
+    capacity INT NOT NULL,
+    qualification VARCHAR(150) NOT NULL,
+    PRIMARY KEY (domain_id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS Students (
+    student_id BIGINT NOT NULL AUTO_INCREMENT,
+    roll_number VARCHAR(30) NOT NULL,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NULL,
+    email VARCHAR(150) NOT NULL,
+    photograph_path VARCHAR(255) NULL,
+    cgpa DECIMAL(4, 2) NULL,
+    total_credits INT NOT NULL DEFAULT 0,
+    graduation_year INT NULL,
+    domain BIGINT NOT NULL,
+    PRIMARY KEY (student_id),
+    UNIQUE KEY uk_students_roll_number (roll_number),
+    UNIQUE KEY uk_students_email (email)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS Departments (
+    department_id BIGINT NOT NULL AUTO_INCREMENT,
+    name VARCHAR(100) NOT NULL,
+    capacity INT NOT NULL,
+    PRIMARY KEY (department_id),
+    UNIQUE KEY uk_departments_name (name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS Employees (
+    employee_id BIGINT NOT NULL AUTO_INCREMENT,
+    first_name VARCHAR(100) NOT NULL,
+    last_name VARCHAR(100) NULL,
+    email VARCHAR(150) NOT NULL,
+    title VARCHAR(100) NULL,
+    photograph_path VARCHAR(255) NULL,
+    department BIGINT NOT NULL,
+    PRIMARY KEY (employee_id),
+    UNIQUE KEY uk_employees_email (email)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS Bills (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    description VARCHAR(255) NOT NULL,
+    amount DECIMAL(12, 2) NOT NULL,
+    bill_date DATE NOT NULL,
+    deadline DATE NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS Student_Bills (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    student_id BIGINT NOT NULL,
+    bill_id BIGINT NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS Student_Payment (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    student_id BIGINT NOT NULL,
+    description VARCHAR(255) NULL,
+    amount DECIMAL(12, 2) NOT NULL,
+    payment_date DATE NOT NULL,
+    bill_id BIGINT NOT NULL,
+    PRIMARY KEY (id)
+) ENGINE=InnoDB;</pre>
+
+  <h3>3.2 <code>database/alter_academic_erp.sql</code></h3>
+  <pre>USE academic_erp;
+
+ALTER TABLE Students
+    ADD CONSTRAINT fk_students_domain
+        FOREIGN KEY (domain) REFERENCES Domains (domain_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT;
+
+ALTER TABLE Employees
+    ADD CONSTRAINT fk_employees_department
+        FOREIGN KEY (department) REFERENCES Departments (department_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT;
+
+ALTER TABLE Student_Bills
+    ADD CONSTRAINT fk_student_bills_student
+        FOREIGN KEY (student_id) REFERENCES Students (student_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    ADD CONSTRAINT fk_student_bills_bill
+        FOREIGN KEY (bill_id) REFERENCES Bills (id)
+        ON UPDATE CASCADE
+        ON DELETE CASCADE,
+    ADD CONSTRAINT uk_student_bills_student_bill
+        UNIQUE (student_id, bill_id);
+
+ALTER TABLE Student_Payment
+    ADD CONSTRAINT fk_student_payment_student
+        FOREIGN KEY (student_id) REFERENCES Students (student_id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT,
+    ADD CONSTRAINT fk_student_payment_bill
+        FOREIGN KEY (bill_id) REFERENCES Bills (id)
+        ON UPDATE CASCADE
+        ON DELETE RESTRICT;
+
+ALTER TABLE Domains
+    ADD CONSTRAINT chk_domains_capacity CHECK (capacity &gt; 0);
+
+ALTER TABLE Departments
+    ADD CONSTRAINT chk_departments_capacity CHECK (capacity &gt; 0);
+
+ALTER TABLE Bills
+    ADD CONSTRAINT chk_bills_amount CHECK (amount &gt; 0),
+    ADD CONSTRAINT chk_bills_dates CHECK (deadline &gt;= bill_date);
+
+ALTER TABLE Student_Payment
+    ADD CONSTRAINT chk_student_payment_amount CHECK (amount &gt; 0);
+
+CREATE INDEX idx_students_domain ON Students (domain);
+CREATE INDEX idx_employees_department ON Employees (department);
+CREATE INDEX idx_student_bills_bill_id ON Student_Bills (bill_id);
+CREATE INDEX idx_student_payment_student_bill ON Student_Payment (student_id, bill_id);</pre>
+
+  <h3>3.3 <code>database/insert_academic_erp.sql</code></h3>
+  <pre>USE academic_erp;
+
+INSERT INTO Departments (department_id, name, capacity) VALUES
+    (1, 'Accounts', 25),
+    (2, 'Admin', 30),
+    (3, 'Outreach', 15),
+    (4, 'Estate', 20);
+
+INSERT INTO Employees (employee_id, first_name, last_name, email, title, photograph_path, department) VALUES
+    (1, 'Ishjot', 'Singh Makker', 'm.ishjot@gmail.com', 'Senior Accounts Officer', '/images/employees/emp1.png', 1),
+    (2, 'Priya', 'Nair', 'priya.accounts@iiitb.ac.in', 'Accounts Executive', '/images/employees/emp2.png', 1),
+    (3, 'Rohan', 'Verma', 'rohan.admin@iiitb.ac.in', 'Admin Coordinator', '/images/employees/emp3.png', 2);
+
+INSERT INTO Domains (domain_id, program, batch, capacity, qualification) VALUES
+    (1, 'MTech CSE', '2026', 120, 'B.Tech / B.E. in CS/IT or Equivalent'),
+    (2, 'iMTech CSE', '2026', 90, '10+2 with Mathematics &amp; JEE Main'),
+    (3, 'MTech ECE', '2026', 60, 'B.Tech / B.E. in ECE/EEE or Equivalent'),
+    (4, 'MS Research', '2026', 30, 'B.Tech / M.Sc. with GATE/Research Aptitude');
+
+INSERT INTO Students (student_id, roll_number, first_name, last_name, email, photograph_path, cgpa, total_credits, graduation_year, domain) VALUES
+    (1, 'MT2026038', 'Ishjot', 'Makker', 'ishjot.student@gmail.com', '/images/students/mt2026038.png', 9.10, 16, 2028, 1),
+    (2, 'MT2026011', 'Anurag', 'Sharma', 'anurag.sharma@iiitb.ac.in', '/images/students/mt2026011.png', 8.75, 16, 2028, 1),
+    (3, 'MT2026070', 'Prakhar', 'Kulshrestha', 'prakhar.k@iiitb.ac.in', '/images/students/mt2026070.png', 8.40, 16, 2028, 1),
+    (4, 'IMT2026001', 'Aarav', 'Mehta', 'aarav.mehta@iiitb.ac.in', '/images/students/imt2026001.png', 8.92, 20, 2031, 2),
+    (5, 'IMT2026002', 'Diya', 'Kulkarni', 'diya.kulkarni@iiitb.ac.in', '/images/students/imt2026002.png', 9.25, 20, 2031, 2),
+    (6, 'MT2026501', 'Aahan', 'Bajpayee', 'aahan.bajpayee@iiitb.ac.in', '/images/students/mt2026501.png', 8.60, 16, 2028, 3),
+    (7, 'MS2026001', 'Kavya', 'Iyer', 'kavya.iyer@iiitb.ac.in', '/images/students/ms2026001.png', 9.05, 12, 2028, 4);
+
+INSERT INTO Bills (id, description, amount, bill_date, deadline) VALUES
+    (1, 'Term 1 Tuition Fee - MTech CSE', 185000.00, '2026-08-01', '2026-08-31'),
+    (2, 'Hostel &amp; Mess Caution Deposit', 25000.00, '2026-08-05', '2026-09-05'),
+    (3, 'Term 1 Tuition Fee - iMTech CSE', 165000.00, '2026-08-01', '2026-08-31'),
+    (4, 'Late Library Fine - MT2026070', 1200.00, '2026-10-15', '2026-11-15'),
+    (5, 'ECE Hardware Lab Kit Fee', 8500.00, '2026-08-10', '2026-09-10');
+
+INSERT INTO Student_Bills (id, student_id, bill_id) VALUES
+    (1, 1, 1), (2, 2, 1), (3, 3, 1),
+    (4, 1, 2), (5, 2, 2),
+    (6, 4, 3), (7, 5, 3),
+    (8, 3, 4), (9, 6, 5);
+
+INSERT INTO Student_Payment (id, student_id, description, amount, payment_date, bill_id) VALUES
+    (1, 1, 'Term 1 Tuition Fee - Installment 1', 100000.00, '2026-08-15', 1),
+    (2, 2, 'Hostel &amp; Mess Caution Deposit - Full Payment', 25000.00, '2026-08-20', 2);</pre>
+
+</body>
+</html>
