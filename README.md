@@ -37,16 +37,18 @@ mysql -u root < database/insert_academic_erp.sql
 3. Under **Authorized JavaScript origins**, add:
    - `http://localhost:5173`
    - `http://localhost:8080`
-4. Export your Client ID before starting the backend (and optionally set `VITE_GOOGLE_CLIENT_ID` in `frontend/.env`):
+4. Copy `.env.example` to `.env` in the project root and paste your Client ID (the backend loads `.env` automatically and exposes the Client ID to the frontend via `/api/auth/config`):
 ```bash
-export GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com"
+cp .env.example .env
+# Edit .env and set GOOGLE_CLIENT_ID=your-client-id.apps.googleusercontent.com
 ```
+5. On the Google Cloud **OAuth consent screen**, if Publishing status is **Testing**, add **both** `m.ishjot@gmail.com` (Admin) and your second Normal User email under **Test users**.
 
 ## Running the Application
 ### 1. Start Backend (`http://localhost:8080`)
 ```bash
 cd backend
-GOOGLE_CLIENT_ID="your-client-id.apps.googleusercontent.com" mvn spring-boot:run
+mvn spring-boot:run
 ```
 Swagger UI: `http://localhost:8080/swagger-ui.html`
 
