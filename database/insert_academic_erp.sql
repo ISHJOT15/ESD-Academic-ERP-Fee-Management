@@ -27,7 +27,7 @@ INSERT INTO Domains (domain_id, program, batch, capacity, qualification) VALUES
 
 -- 4. Students (Includes a Normal User Google account for RBAC verification)
 INSERT INTO Students (student_id, roll_number, first_name, last_name, email, photograph_path, cgpa, total_credits, graduation_year, domain) VALUES
-    (1, 'MT2026038', 'Ishjot', 'Makker', 'ishjot.student@gmail.com', '/images/students/mt2026038.png', 9.10, 16, 2028, 1),
+    (1, 'MT2026038', 'Ishjot', 'Makker', 'singhmakker.ishjot@gmail.com', '/images/students/mt2026038.png', 9.10, 16, 2028, 1),
     (2, 'MT2026011', 'Anurag', 'Sharma', 'anurag.sharma@iiitb.ac.in', '/images/students/mt2026011.png', 8.75, 16, 2028, 1),
     (3, 'MT2026070', 'Prakhar', 'Kulshrestha', 'prakhar.k@iiitb.ac.in', '/images/students/mt2026070.png', 8.40, 16, 2028, 1),
     (4, 'IMT2026001', 'Aarav', 'Mehta', 'aarav.mehta@iiitb.ac.in', '/images/students/imt2026001.png', 8.92, 20, 2031, 2),

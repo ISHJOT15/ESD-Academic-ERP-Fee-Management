@@ -29,7 +29,7 @@ mysql -u root < database/alter_academic_erp.sql
 mysql -u root < database/insert_academic_erp.sql
 ```
 
-> **Note for Normal User Demo:** Update the student email in `database/insert_academic_erp.sql` (or run `UPDATE Students SET email = '<second-gmail>' WHERE roll_number = 'MT2026038';`) to link your second Google account to student `MT2026038`. Any other Google account not in `Employees(Accounts)` also logs in cleanly as `ROLE_USER`.
+> **Note for Normal User Demo:** Student `MT2026038` is pre-seeded with email `singhmakker.ishjot@gmail.com` (role `USER`) in `database/insert_academic_erp.sql`. Any other Google account not in `Employees(Accounts)` also logs in cleanly as `ROLE_USER`.
 
 ## Google OAuth Setup (2-Minute Configuration)
 1. Go to [Google Cloud Console → APIs & Services → Credentials](https://console.cloud.google.com/apis/credentials).

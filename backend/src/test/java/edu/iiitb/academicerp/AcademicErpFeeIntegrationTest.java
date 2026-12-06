@@ -139,7 +139,7 @@ class AcademicErpFeeIntegrationTest {
                 .rollNumber("MT2026038")
                 .firstName("Ishjot")
                 .lastName("Student")
-                .email("ishjot.student@gmail.com")
+                .email("singhmakker.ishjot@gmail.com")
                 .photographPath("/images/s1.png")
                 .cgpa(new BigDecimal("9.10"))
                 .totalCredits(16)
@@ -220,7 +220,7 @@ class AcademicErpFeeIntegrationTest {
                 .andExpect(jsonPath("$.status").value(403));
 
         // Student Normal User -> USER role, can view own fees, blocked from Admin CRUD
-        String studentToken = loginAs("student-tok", "ishjot.student@gmail.com", "Ishjot Student");
+        String studentToken = loginAs("student-tok", "singhmakker.ishjot@gmail.com", "Ishjot Student");
         mockMvc.perform(get("/api/my/fees")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + studentToken))
                 .andExpect(status().isOk())

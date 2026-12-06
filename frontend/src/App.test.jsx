@@ -62,7 +62,7 @@ describe("Academic ERP Module 6.2 Frontend", () => {
       }
       if (url.endsWith("/api/admin/students")) {
         return jsonResponse([
-          { studentId: 1, rollNumber: "MT2026038", fullName: "Ishjot Makker", email: "ishjot.student@gmail.com", domainId: 1, domainProgram: "MTech CSE", domainBatch: "2026" },
+          { studentId: 1, rollNumber: "MT2026038", fullName: "Ishjot Makker", email: "singhmakker.ishjot@gmail.com", domainId: 1, domainProgram: "MTech CSE", domainBatch: "2026" },
         ]);
       }
       if (url.endsWith("/api/admin/bills")) {
@@ -78,7 +78,7 @@ describe("Academic ERP Module 6.2 Frontend", () => {
             studentId: 1,
             rollNumber: "MT2026038",
             studentName: "Ishjot Makker",
-            studentEmail: "ishjot.student@gmail.com",
+            studentEmail: "singhmakker.ishjot@gmail.com",
             domainId: 1,
             domainProgram: "MTech CSE",
             domainBatch: "2026",
@@ -142,7 +142,7 @@ describe("Academic ERP Module 6.2 Frontend", () => {
       }
       if (url.endsWith("/api/auth/me")) {
         return jsonResponse({
-          email: "ishjot.student@gmail.com",
+          email: "singhmakker.ishjot@gmail.com",
           name: "Ishjot Student",
           role: "USER",
           studentId: 1,
@@ -151,7 +151,7 @@ describe("Academic ERP Module 6.2 Frontend", () => {
       }
       if (url.endsWith("/api/my/fees")) {
         return jsonResponse({
-          user: { email: "ishjot.student@gmail.com", name: "Ishjot Student", role: "USER" },
+          user: { email: "singhmakker.ishjot@gmail.com", name: "Ishjot Student", role: "USER" },
           student: { studentId: 1, rollNumber: "MT2026038", fullName: "Ishjot Student", domainProgram: "MTech CSE", domainBatch: "2026" },
           totalBilled: 185000,
           totalPaid: 100000,
