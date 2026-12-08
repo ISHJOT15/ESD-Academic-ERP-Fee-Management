@@ -401,6 +401,82 @@
     domain fees untouched.
   </div>
 
+  <h3>2.1 Logical Relational ER Schema Diagram</h3>
+  <div class="diagram-box">
+    <svg viewBox="0 0 920 295" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Helvetica, Arial, sans-serif">
+      <defs>
+        <marker id="fkarr" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+          <path d="M0,1 L6,3.5 L0,6" fill="none" stroke="#1e3a5f" stroke-width="1.2"/>
+        </marker>
+      </defs>
+      <rect x="15" y="15" width="185" height="92" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.3"/>
+      <rect x="15" y="15" width="185" height="20" rx="3" fill="#0f2744"/>
+      <text x="107" y="29" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Domains</text>
+      <text x="23" y="48" font-size="8.5">PK domain_id BIGINT</text>
+      <text x="23" y="62" font-size="8.5">   program VARCHAR(100)</text>
+      <text x="23" y="76" font-size="8.5">   batch VARCHAR(50)</text>
+      <text x="23" y="90" font-size="8.5">   capacity INT | qualification</text>
+
+      <rect x="15" y="140" width="185" height="140" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.3"/>
+      <rect x="15" y="140" width="185" height="20" rx="3" fill="#0f2744"/>
+      <text x="107" y="154" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Students</text>
+      <text x="23" y="173" font-size="8.5">PK student_id BIGINT</text>
+      <text x="23" y="187" font-size="8.5">UQ roll_number VARCHAR(30)</text>
+      <text x="23" y="201" font-size="8.5">   first_name, last_name</text>
+      <text x="23" y="215" font-size="8.5">UQ email VARCHAR(150)</text>
+      <text x="23" y="229" font-size="8.5">   photograph_path, cgpa</text>
+      <text x="23" y="243" font-size="8.5">   total_credits, graduation_year</text>
+      <text x="23" y="257" font-size="8.5" fill="#1d4ed8">FK domain &rarr; Domains</text>
+
+      <rect x="255" y="145" width="175" height="75" rx="4" fill="#eff6ff" stroke="#1d4ed8" stroke-width="1.4"/>
+      <rect x="255" y="145" width="175" height="20" rx="3" fill="#1d4ed8"/>
+      <text x="342" y="159" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Student_Bills</text>
+      <text x="263" y="178" font-size="8.5">PK id BIGINT</text>
+      <text x="263" y="192" font-size="8.5" fill="#1d4ed8">FK1,UQ student_id &rarr; Students</text>
+      <text x="263" y="206" font-size="8.5" fill="#1d4ed8">FK2,UQ bill_id &rarr; Bills</text>
+
+      <rect x="255" y="15" width="175" height="92" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.3"/>
+      <rect x="255" y="15" width="175" height="20" rx="3" fill="#0f2744"/>
+      <text x="342" y="29" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Bills</text>
+      <text x="263" y="48" font-size="8.5">PK id BIGINT</text>
+      <text x="263" y="62" font-size="8.5">   description VARCHAR(255)</text>
+      <text x="263" y="76" font-size="8.5">   amount DECIMAL(12,2)</text>
+      <text x="263" y="90" font-size="8.5">   bill_date, deadline DATE</text>
+
+      <rect x="485" y="145" width="185" height="104" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.3"/>
+      <rect x="485" y="145" width="185" height="20" rx="3" fill="#0f2744"/>
+      <text x="577" y="159" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Student_Payment</text>
+      <text x="493" y="178" font-size="8.5">PK id BIGINT</text>
+      <text x="493" y="192" font-size="8.5" fill="#1d4ed8">FK1 student_id &rarr; Students</text>
+      <text x="493" y="206" font-size="8.5" fill="#1d4ed8">FK2 bill_id &rarr; Bills</text>
+      <text x="493" y="220" font-size="8.5">   description, payment_date</text>
+      <text x="493" y="234" font-size="8.5">   amount DECIMAL(12,2)</text>
+
+      <rect x="720" y="15" width="185" height="78" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.3"/>
+      <rect x="720" y="15" width="185" height="20" rx="3" fill="#0f2744"/>
+      <text x="812" y="29" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Departments</text>
+      <text x="728" y="48" font-size="8.5">PK department_id BIGINT</text>
+      <text x="728" y="62" font-size="8.5">UQ name VARCHAR(100)</text>
+      <text x="728" y="76" font-size="8.5">   capacity INT</text>
+
+      <rect x="720" y="140" width="185" height="118" rx="4" fill="#ffffff" stroke="#0f2744" stroke-width="1.3"/>
+      <rect x="720" y="140" width="185" height="20" rx="3" fill="#0f2744"/>
+      <text x="812" y="154" text-anchor="middle" fill="#fff" font-size="10" font-weight="bold">Employees</text>
+      <text x="728" y="173" font-size="8.5">PK employee_id BIGINT</text>
+      <text x="728" y="187" font-size="8.5">   first_name, last_name</text>
+      <text x="728" y="201" font-size="8.5">UQ email VARCHAR(150)</text>
+      <text x="728" y="215" font-size="8.5">   title, photograph_path</text>
+      <text x="728" y="229" font-size="8.5" fill="#1d4ed8">FK department &rarr; Departments</text>
+
+      <line x1="107" y1="107" x2="107" y2="140" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#fkarr)"/>
+      <line x1="200" y1="185" x2="255" y2="185" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#fkarr)"/>
+      <line x1="342" y1="107" x2="342" y2="145" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#fkarr)"/>
+      <polyline points="200,262 577,262 577,249" fill="none" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#fkarr)"/>
+      <polyline points="430,60 577,60 577,145" fill="none" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#fkarr)"/>
+      <line x1="812" y1="93" x2="812" y2="140" stroke="#1e3a5f" stroke-width="1.2" marker-end="url(#fkarr)"/>
+    </svg>
+  </div>
+
   <div class="page-break"></div>
 
   <h2>3. Implementation Design — SQL Database Scripts</h2>
