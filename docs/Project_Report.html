@@ -201,6 +201,7 @@
     <div class="meta-line">
       <strong>Author:</strong> Ishjot Singh Makker &nbsp;|&nbsp;
       <strong>Roll No:</strong> MT2026038 &nbsp;|&nbsp;
+      <strong>Programme:</strong> MTech CSE &nbsp;|&nbsp;
       <strong>IIIT Bangalore</strong><br />
       <strong>GitHub Repository:</strong> <a href="https://github.com/ISHJOT15/ESD-Academic-ERP-Fee-Management" style="color:#93c5fd; text-decoration:none;"><code>https://github.com/ISHJOT15/ESD-Academic-ERP-Fee-Management</code></a>
       &nbsp;|&nbsp; <strong>DB Report PDF:</strong> <code>docs/Database_Design.pdf</code>
@@ -486,38 +487,46 @@
   <table>
     <thead>
       <tr>
-        <th style="width: 28%;">UML Class &rarr; Table (PK)</th>
+        <th style="width: 26%;">Entity &rarr; Table (PK)</th>
+        <th style="width: 31%;">Key Attributes &amp; Cardinality</th>
         <th>Normalization, Foreign Keys &amp; Constraints</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td><code>Domain</code> &rarr; <code>Domains (domain_id)</code></td>
-        <td>1:N parent of students; <code>CHECK (capacity &gt; 0)</code>.</td>
+        <td><code>program(100)</code>, <code>batch(50)</code>, <code>capacity</code>, <code>qualification(150)</code>; 1:N to <code>Students</code></td>
+        <td>3NF domain catalog; <code>CHECK (capacity &gt; 0)</code>.</td>
       </tr>
       <tr>
         <td><code>Student</code> &rarr; <code>Students (student_id)</code></td>
-        <td><code>UNIQUE(roll_number)</code>, <code>UNIQUE(email)</code>; FK <code>domain &rarr; Domains(domain_id)</code> (<code>ON UPDATE CASCADE, ON DELETE RESTRICT</code>).</td>
+        <td><code>roll_number(30)</code>, <code>email(150)</code>, <code>cgpa(4,2)</code>, <code>total_credits</code>, <code>domain</code></td>
+        <td><code>UNIQUE(roll_number)</code>, <code>UNIQUE(email)</code>; FK <code>domain &rarr; Domains</code> (<code>ON UPDATE CASCADE, ON DELETE RESTRICT</code>).</td>
       </tr>
       <tr>
         <td><code>Department</code> &rarr; <code>Departments (department_id)</code></td>
-        <td>1:N parent of employees; <code>UNIQUE(name)</code>; <code>CHECK (capacity &gt; 0)</code>.</td>
+        <td><code>name(100)</code>, <code>capacity</code>; 1:N to <code>Employees</code></td>
+        <td>Identifies university departments (<code>Accounts</code> = Admin); <code>UNIQUE(name)</code>; <code>CHECK (capacity &gt; 0)</code>.</td>
       </tr>
       <tr>
         <td><code>Employee</code> &rarr; <code>Employees (employee_id)</code></td>
-        <td><code>UNIQUE(email)</code>; FK <code>department &rarr; Departments(department_id)</code> (identifies Accounts department Admins).</td>
+        <td><code>first_name</code>, <code>last_name</code>, <code>email(150)</code>, <code>title(100)</code>, <code>department</code></td>
+        <td><code>UNIQUE(email)</code>; lazy <code>@ManyToOne</code> FK <code>department &rarr; Departments</code> (<code>RESTRICT</code>).</td>
       </tr>
       <tr>
         <td><code>Bill</code> &rarr; <code>Bills (id)</code></td>
-        <td>Fee definitions (<code>DECIMAL(12,2)</code>); <code>CHECK (amount &gt; 0)</code> and <code>CHECK (deadline &gt;= bill_date)</code>.</td>
+        <td><code>description(255)</code>, <code>amount(12,2)</code>, <code>bill_date</code>, <code>deadline</code></td>
+        <td>Fee template/record; <code>CHECK (amount &gt; 0)</code> and <code>CHECK (deadline &gt;= bill_date)</code>.</td>
       </tr>
       <tr>
         <td><code>StudentBill</code> &rarr; <code>Student_Bills (id)</code></td>
-        <td>M:N associative table linking <code>Students</code> &amp; <code>Bills</code>; <code>UNIQUE(student_id, bill_id)</code>; FK <code>bill_id</code> (<code>CASCADE</code>), FK <code>student_id</code> (<code>RESTRICT</code>).</td>
+        <td><code>student_id</code>, <code>bill_id</code> (M:N associative link)</td>
+        <td><code>UNIQUE(student_id, bill_id)</code>; FK <code>bill_id</code> (<code>ON DELETE CASCADE</code>), FK <code>student_id</code> (<code>RESTRICT</code>).</td>
       </tr>
       <tr>
         <td><code>StudentPayment</code> &rarr; <code>Student_Payment (id)</code></td>
-        <td>Tracks installments per <code>(student_id, bill_id)</code>; <code>CHECK (amount &gt; 0)</code>; FKs use <code>ON DELETE RESTRICT</code> to protect paid bills.</td>
+        <td><code>student_id</code>, <code>bill_id</code>, <code>description</code>, <code>amount(12,2)</code>, <code>payment_date</code></td>
+        <td>Tracks installments; <code>CHECK (amount &gt; 0)</code>; both FKs use <code>ON DELETE RESTRICT</code> to protect paid bills.</td>
       </tr>
     </tbody>
   </table>
@@ -629,6 +638,14 @@
       </tr>
     </tbody>
   </table>
+
+  <h3>5.4 Integrity Rules, Lifecycle Semantics &amp; SQL Reference Consistency</h3>
+  <ul>
+    <li><strong>Entity–Schema Validation (<code>ddl-auto=validate</code>):</strong> All 7 JPA entities in <code>edu.iiitb.academicerp.entity</code> map 1-to-1 to the MySQL tables in <code>database/</code>. Production configuration sets <code>spring.jpa.hibernate.ddl-auto=validate</code> and <code>PhysicalNamingStrategyStandardImpl</code>, preserving exact table/column names with zero schema mismatch on boot.</li>
+    <li><strong>Referential &amp; Payment Protection:</strong> Foreign keys on <code>Student_Payment</code> use <code>ON DELETE RESTRICT</code> alongside service-level payment aggregation checks so bills with recorded payments cannot be deleted or reduced below paid totals (<code>409 Conflict</code>). Deleting an unpaid individual assignment automatically removes orphaned <code>Bills</code> rows.</li>
+    <li><strong>Shared Bill Split vs. Bulk Mutation:</strong> Bulk domain creation shares one <code>Bills</code> row across all <code>Student_Bills</code> rows in that domain. Editing an assignment with scope <code>THIS_STUDENT_ONLY</code> inserts a dedicated <code>Bills</code> record and reassigns only that student's <code>Student_Payment</code> entries without affecting peers.</li>
+    <li><strong>Role Resolution Without Redundant Auth Tables:</strong> RBAC privileges are derived directly from organizational tables—<code>Employees</code> linked to <code>Departments.name = 'Accounts'</code> resolve to <code>ADMIN</code>, while <code>Students</code> and external Google emails resolve to read-only <code>USER</code>.</li>
+  </ul>
 
   <div class="page-break"></div>
 
@@ -973,30 +990,8 @@
 }</pre>
   </div>
 
-  <h2>9. Viva Modification Guide (Deliverable #3d) &amp; Verification Summary</h2>
-  <table>
-    <thead>
-      <tr>
-        <th style="width: 32%;">Viva Change Scenario</th>
-        <th>Exact Files to Modify Across Layers</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Add a new field to <code>Bills</code> (e.g., <code>fee_category</code>)</td>
-        <td><code>database/create_academic_erp.sql</code> &rarr; <code>entity/Bill.java</code> &rarr; Request/Response DTOs &rarr; <code>FeeService.java</code> &rarr; <code>FeeModal.jsx</code> &amp; <code>AdminDashboard.jsx</code> &rarr; Tests</td>
-      </tr>
-      <tr>
-        <td>Add a business rule (e.g., block delete after deadline)</td>
-        <td><code>FeeService.java</code> (<code>deleteStudentBill</code> / <code>deleteBill</code>) &rarr; reuse <code>FeeConflictException</code> or add handler in <code>ApiExceptionHandler.java</code> &rarr; <code>AcademicErpFeeIntegrationTest.java</code></td>
-      </tr>
-      <tr>
-        <td>Add a new RBAC role (e.g., <code>DEAN</code> read-only)</td>
-        <td><code>insert_academic_erp.sql</code> &rarr; <code>AuthService.java</code> &rarr; <code>SecurityConfig.java</code> / <code>@PreAuthorize</code> &rarr; <code>App.jsx</code></td>
-      </tr>
-    </tbody>
-  </table>
-
+  <h2>9. Verification, System Maintainability &amp; Conclusion</h2>
+  <h3>9.1 Automated &amp; End-to-End Verification Summary</h3>
   <table>
     <thead>
       <tr>
@@ -1006,19 +1001,53 @@
     </thead>
     <tbody>
       <tr>
-        <td><code>AcademicErpFeeIntegrationTest</code> (<code>mvn -o package</code>)</td>
-        <td>MockMvc + H2 MySQL mode: OAuth RBAC (401/403), student &amp; domain CRUD, scoped split update, 400/404/409 exception guards. <strong>3/3 suites passed.</strong></td>
+        <td><code>AcademicErpFeeIntegrationTest</code> (<code>mvn -o test</code>)</td>
+        <td>MockMvc + H2 MySQL mode: OAuth RBAC (401/403), student &amp; domain CRUD, scoped split update, 400/404/409 exception guards (~12 HTTP scenarios across 3 test methods). <strong>3/3 tests passed.</strong></td>
       </tr>
       <tr>
         <td><code>App.test.jsx</code> &amp; <code>vite build</code> (<code>npm test &amp;&amp; npm run build</code>)</td>
-        <td>Vitest + Testing Library: Login view, Admin bulk domain fee creation, Normal User 403 RBAC check. <strong>3/3 passed; production build 0 errors.</strong></td>
+        <td>Vitest + Testing Library: Login view, Admin bulk domain fee creation, Normal User 403 RBAC check. <strong>3/3 tests passed; production build 0 errors.</strong></td>
       </tr>
       <tr>
         <td>Live MySQL + Spring Boot + Vite Stack</td>
-        <td>Verified live Hibernate <code>ddl-auto=validate</code> against MySQL 26.10.0, live Google OAuth login UI, and captured live 200/403/409/400 API responses.</td>
+        <td>Verified live Hibernate <code>ddl-auto=validate</code> against MySQL 26.10.0, live Google OAuth login with separate accounts, and captured live 200/403/409/400 API responses.</td>
       </tr>
     </tbody>
   </table>
+
+  <h3>9.2 Architectural Maintainability &amp; Layer Change Impact</h3>
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 32%;">Extension / Change Scenario</th>
+        <th>Impacted Components Across Architectural Layers</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Add a new field to <code>Bills</code> (e.g., <code>fee_category</code>)</td>
+        <td><code>database/create_academic_erp.sql</code> &rarr; <code>entity/Bill.java</code> &rarr; Request/Response DTOs &rarr; <code>FeeService.java</code> &rarr; <code>FeeModal.jsx</code> &amp; <code>AdminDashboard.jsx</code> &rarr; Tests</td>
+      </tr>
+      <tr>
+        <td>Add a business validation rule (e.g., block delete after deadline)</td>
+        <td><code>FeeService.java</code> (<code>deleteStudentBill</code> / <code>deleteBill</code>) &rarr; reuse <code>FeeConflictException</code> or add handler in <code>ApiExceptionHandler.java</code> &rarr; <code>AcademicErpFeeIntegrationTest.java</code></td>
+      </tr>
+      <tr>
+        <td>Introduce a new RBAC role (e.g., read-only auditor role)</td>
+        <td><code>insert_academic_erp.sql</code> &rarr; <code>AuthService.java</code> &rarr; <code>SecurityConfig.java</code> / <code>@PreAuthorize</code> &rarr; <code>App.jsx</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>9.3 Conclusion</h3>
+  <p>
+    The Accounts Fee Management System (Academic ERP · Module 6.2) provides an enterprise-grade, cleanly layered full-stack solution
+    combining cryptographic Google OAuth 2.0 RBAC, a strictly scoped 7-table 3NF MySQL schema, N+1-free REST aggregation,
+    payment-safe CRUD with shared-bill splitting, and structured 4xx error handling backed by automated integration and UI tests.
+    The complete source code and SQL scripts are published at
+    <a href="https://github.com/ISHJOT15/ESD-Academic-ERP-Fee-Management" style="color:#1d4ed8;"><code>https://github.com/ISHJOT15/ESD-Academic-ERP-Fee-Management</code></a>,
+    and the standalone database design specification is packaged in <code>docs/Database_Design.pdf</code>.
+  </p>
 
 </body>
 </html>
